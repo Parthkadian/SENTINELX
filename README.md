@@ -14,6 +14,7 @@
 [![Explainable AI](https://img.shields.io/badge/XAI-SHAP%20%26%20LIME-6E56CF?style=for-the-badge)](https://shap.readthedocs.io/)
 [![MLflow](https://img.shields.io/badge/Tracking-MLflow%20%2B%20PostgreSQL-0194E2?style=for-the-badge&logo=mlflow&logoColor=white)](https://mlflow.org/)
 [![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?style=for-the-badge&logo=docker&logoColor=white)](https://www.docker.com/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg?style=for-the-badge)](LICENSE)
 
 <br />
 
@@ -23,33 +24,21 @@
 
 ---
 
-## Overview
+## 🚀 Overview
 
-**SENTINELX** is an end-to-end **Explainable AI Network Intrusion Detection & Security Intelligence Platform** (evolved from **XAI-NIDS**). Most ML-based intrusion detection prototypes stop at a raw binary score; SENTINELX unifies **leakage-free detection**, **dual explainability (SHAP + LIME)**, **LLM-assisted threat & business intelligence**, **distribution drift & outlier analytics**, and **persistent experiment tracking** inside a dark-themed **SOC Command Dashboard**.
+**SENTINELX** is an end-to-end **Explainable AI Network Intrusion Detection & Security Intelligence Platform** (evolved from **XAI-NIDS**) designed to mimic a modern **Security Operations Center (SOC)**. Most ML-based IDS prototypes stop at a raw binary score; SENTINELX goes further by uniting:
 
-### Why SENTINELX?
-
-- **Zero Target Leakage:** Splits train/test data *before* fitting categorical encoders, scalers, RFE feature selectors, or SMOTE class balancing, while stripping identifier (`id`, `Unnamed:*`) and cross-target (`label` vs `attack_cat`) columns.
-- **Triangulated Explainability:** Combines **TreeSHAP** additive attributions and **LIME** local surrogate weights so SOC analysts can inspect *why* any network flow was flagged.
-- **Resilient Threat Intelligence:** Generates structured 9-section Pydantic-validated threat reports and aggregated batch executive summaries via **Groq (`llama-3.1-8b-instant`)**, with a deterministic evidence-based fallback engine when offline or unconfigured.
-- **Production-Ready Storage & Observability:** Tracks runs, parameters, metrics, and artifacts across **MLflow**, **PostgreSQL 16** (SQLAlchemy 2.0), and structured JSON records, with persistent background training jobs.
-
----
-
-## Key Capabilities
-
-| Pillar | Capabilities |
-| :--- | :--- |
-| **Leakage-Free ML Pipeline** | Binary (`label`: Normal vs Attack) and Multiclass (`attack_cat`: Normal, Generic, Exploits, Fuzzers, DoS, Reconnaissance, Analysis, Backdoor, Shellcode, Worms) training on **UNSW-NB15** and compatible tabular IDS CSVs using **XGBoost** & **Random Forest** with optional **Optuna** tuning. |
-| **Evaluation Suite** | Full held-out metrics: Accuracy, Precision, Recall, F1-Score, ROC-AUC, Confusion Matrix, Classification Report, ROC Curve, Precision-Recall Curve, and feature importances. |
-| **SHAP & LIME XAI** | Per-flow TreeSHAP feature contributions, direction toward Attack/Normal, percentage share, cumulative waterfall & summary plots, plus LIME condition weights and local fidelity $R^2$ scoring. |
-| **Generative Threat & BI** | Grounded **Threat Intelligence Reports** for individual flows and **Business Intelligence Summaries** over aggregated batch analytics (raw CSV rows are never sent to the LLM). |
-| **Analytics & Drift Hub** | Dataset profiling, threat trend shifts, Pearson correlation pairs, **IQR outlier detection** (`Q1`, `Q3`, `IQR`, lower/upper bounds), and distribution drift checks (PSI, KS test, KL divergence). |
-| **SOC Dashboard (`frontend/`)** | **Command:** Overview (Threat Tracker), Detection, Intelligence, Batch Scan, Analytics, Models, Experiments, Reports (JSON/CSV/PDF export). **Pipeline:** Datasets, Train Model, XAI Explorer, Intel Lab, Validation. |
+- **Detection:** Identifies malicious network traffic anomalies across binary (`label`) and multiclass (`attack_cat`: Normal, Generic, Exploits, Fuzzers, DoS, Reconnaissance, Analysis, Backdoor, Shellcode, Worms) traffic with leakage-free preprocessing.
+- **Dual Explainability (SHAP & LIME):** Uses **TreeSHAP** additive attributions and **LIME** local surrogate weights to explain *why* a flow was flagged, highlighting the exact network features (such as byte loads, TTLs, packet rates, and connection states).
+- **Contextual Intelligence:** Feeds SHAP/LIME metrics and flow feature data natively into **Groq (`llama-3.1-8b-instant`)** via context-injected prompt engineering to generate structured, 9-section Pydantic-validated threat intelligence reports for Tier-1 analysts—with a deterministic evidence-based fallback when offline or unconfigured.
+- **Batch Processing:** Enables security engineers to upload large CSV or Parquet flow captures for bulk threat hunting, risk distribution analysis, and representative SHAP explanations.
+- **Data Analytics Hub:** Extracts macro-level descriptive and diagnostic analytics including dataset profiling, attack trend analysis, Pearson feature correlation matrices, statistical **IQR outlier detection**, and distribution drift checks (PSI, KS test, KL divergence).
+- **Automated Business Insights:** Dynamically generates executive business-focused intelligence reports from aggregated batch statistics via Groq LLaMA 3.1 (raw CSV rows are never sent to the LLM).
+- **Experiment Tracking:** Persistently tracks model versions, hyperparameters, confusion matrices, and evaluation metrics across **MLflow**, **PostgreSQL 16**, and structured JSON records.
 
 ---
 
-## System Architecture
+## 🧠 System Architecture
 
 ```mermaid
 flowchart LR
@@ -63,35 +52,56 @@ flowchart LR
     API --> MLF["MLflow Tracking\n(:5000)"]
 ```
 
-### Technology Stack
+### Zero-Leakage Engineering Guarantees
 
-| Layer | Technologies |
-| :--- | :--- |
-| **Frontend** | React 18, TypeScript, Vite, TailwindCSS, Recharts, Framer Motion, Zustand |
-| **Backend API** | FastAPI, Pydantic v2, Uvicorn, WebSockets |
-| **Machine Learning** | scikit-learn, XGBoost, Optuna, imbalanced-learn (SMOTE), Pandas, NumPy, SciPy |
-| **Explainable AI** | SHAP (`TreeExplainer`), LIME (`LimeTabularExplainer`), Matplotlib, Seaborn |
-| **Generative AI** | Groq API (`llama-3.1-8b-instant`) + deterministic rule/evidence fallback |
-| **Tracking & Database** | PostgreSQL 16 (`psycopg2` + SQLAlchemy 2.0), MLflow, JSON experiment records |
-| **Infrastructure** | Docker, Docker Compose, NGINX |
+- Splits train/test sets **before** fitting categorical encoders, scalers, RFE feature selectors, or SMOTE class balancing.
+- Strips identifier columns (`id`, `Unnamed:*`) and cross-target columns (`label` vs `attack_cat`) to prevent target leakage.
+- Runs long training and XAI workloads via a persistent background job manager with WebSocket progress streaming and disk state recovery.
 
 ---
 
-## Quick Start
+## 🏗️ Tech Stack
 
-### Option 1: Docker Compose (Full Stack)
+| Layer | Technologies |
+| :--- | :--- |
+| **Machine Learning Pipeline** | XGBoost, Random Forest, scikit-learn, Optuna, imbalanced-learn (SMOTE), UNSW-NB15 |
+| **Explainable AI** | SHAP (`TreeExplainer`), LIME (`LimeTabularExplainer`) |
+| **AI Reasoning** | Groq API (`llama-3.1-8b-instant`), Context-injected Prompt Engineering, Pydantic v2 Structured Output + Deterministic Fallback |
+| **Data Analytics & Visualization** | Pandas, NumPy, SciPy (IQR Outlier Method, PSI/KS/KL Drift), Matplotlib, Seaborn, Recharts |
+| **Backend & APIs** | FastAPI, Uvicorn, WebSockets, Pydantic Schema Validation, RESTful Microservices |
+| **Database & Tracking** | PostgreSQL 16 (`psycopg2` + SQLAlchemy 2.0), MLflow, JSON Experiment Records |
+| **Frontend & Deployment** | React 18, TypeScript, Vite, TailwindCSS (Dark SOC Theme), Framer Motion, Zustand, Docker, Docker Compose, NGINX |
+| **Testing** | Pytest, Vitest, React Testing Library, MSW |
 
-Starts **PostgreSQL**, **MLflow**, **FastAPI Backend**, **React Frontend**, and **NGINX** together:
+---
 
-1. Configure environment variables (optional — needed only for live Groq reports):
-   ```powershell
-   copy .env.example .env
-   # Add GROQ_API_KEY in .env if desired
-   ```
-2. Build and launch all services:
-   ```powershell
-   docker compose up --build
-   ```
+## ⚙️ Installation & Setup (Dockerized — Recommended)
+
+The fastest way to run all services (**PostgreSQL**, **MLflow**, **FastAPI Backend**, **React Frontend**, and **NGINX**) is via Docker Compose:
+
+### 1️⃣ Clone Repository
+
+```powershell
+git clone https://github.com/Parthkadian/SENTINELX.git
+cd SENTINELX
+```
+
+### 2️⃣ Configure Environment Variables
+
+Create a `.env` file in the root directory from the template (optional — needed only for live Groq LLM reports; deterministic fallback works without an API key):
+
+```powershell
+copy .env.example .env
+# Edit .env and add GROQ_API_KEY=your_groq_api_key_here
+```
+
+*(Never commit your `.env` file to version control!)*
+
+### 3️⃣ Launch with Docker Compose
+
+```powershell
+docker compose up --build -d
+```
 
 | Service | URL | Port |
 | :--- | :--- | :--- |
@@ -102,34 +112,80 @@ Starts **PostgreSQL**, **MLflow**, **FastAPI Backend**, **React Frontend**, and 
 
 ---
 
-### Option 2: Local Development (PowerShell / Separate Terminals)
+## 💻 Local Development Setup (Without Docker)
 
-#### 1. Start PostgreSQL
-Start only the database container with Docker (requires Docker Desktop running), or point `DATABASE_URL` in `backend/.env` to a local PostgreSQL 16 instance:
+### 1. Start PostgreSQL
+
+Start just the PostgreSQL container with Docker (or point `DATABASE_URL` in `backend/.env` to a local PostgreSQL 16 instance):
+
 ```powershell
 docker compose up -d postgres
 ```
 
-#### 2. Start the FastAPI Backend
-Run from inside `backend/` so `backend/.env` and relative directories (`./saved_models`, `./uploaded_datasets`, `./plugins`, `./mlruns`) resolve properly:
+### 2. Start the FastAPI Backend
+
+Run from inside `backend/` so `backend/.env` and relative paths (`./saved_models`, `./uploaded_datasets`, `./plugins`, `./mlruns`) resolve properly:
+
 ```powershell
 cd backend
 pip install -r requirements.txt
 python -m uvicorn main:app --host 0.0.0.0 --port 8000 --reload
 ```
 
-#### 3. Start the Frontend
+### 3. Start the Frontend
+
 In a second terminal:
+
 ```powershell
 cd frontend
 npm install
 npm run dev
 ```
+
 Open **http://localhost:5173** — Vite automatically proxies `/api` and `/ws` requests to `http://localhost:8000`.
 
 ---
 
-## Testing & Verification
+## ▶️ Usage & Endpoints
+
+### 🛡️ SOC Dashboard (`http://localhost:3000` in Docker / `http://localhost:5173` locally)
+
+The dashboard organizes analyst and ML workflows into two workspaces:
+
+- **Command Workspace:**
+  - **Overview (Threat Tracker):** Live telemetry KPIs, Threat Pipeline funnel, Security Activity breakdown, Model Performance trends, and Top Threat Categories.
+  - **Detection & Intelligence:** Single-flow threat triage with ML probability scoring, Risk Level classification, SHAP/LIME feature breakdowns, and structured Groq LLaMA 3.1 analyst reports.
+  - **Batch Scan:** Upload CSV network captures for bulk threat hunting, category breakdown, and automated executive BI summaries.
+  - **Analytics:** Dataset health profiling, numerical/categorical distributions, correlation matrices, and IQR outlier detection.
+  - **Models, Experiments & Reports:** Inspect active detectors, compare MLflow + PostgreSQL tracked runs (Accuracy, Precision, Recall, F1, ROC-AUC), and export reports (JSON / CSV / PDF).
+- **Pipeline Workspace:**
+  - **Datasets, Train Model, XAI Explorer, Intel Lab & Validation:** Upload/introspect datasets, run custom or Optuna-tuned training jobs with live WebSocket logs, explore global/local explanations, and evaluate dataset drift (PSI, KS, KL).
+
+### ⚙️ FastAPI Swagger UI (`http://localhost:8000/docs`)
+
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `GET` | `/` & `/health` | Platform health, active model ID, Groq status, and PostgreSQL connectivity |
+| `POST` | `/predict` | Binary/multiclass threat prediction from JSON record(s) or CSV/Parquet upload |
+| `POST` | `/analyze` | Full single-flow ML inference + SHAP + LIME + Groq structured threat report |
+| `POST` | `/analyze-csv` | Accepts `.csv` uploads for bulk threat hunting, SHAP plots, and BI summary |
+| `POST` | `/analytics/batch-profile` | Full data profiling, IQR outlier detection, correlation matrices, trends, and batch LLM insights |
+| `POST` | `/api/v1/models/train` | Trigger background model training (Random Forest / XGBoost + optional Optuna tuning) |
+| `*` | `/api/v1/*` & `/api/v2/*` | Dataset management, model registry, explainability, experiments, drift validation, jobs, and telemetry |
+
+---
+
+## 🔄 Model Training & Re-Training
+
+You can train or re-train models interactively without writing boilerplate scripts:
+
+1. Navigate to **Pipeline → Datasets** (`POST /api/v1/datasets/upload`) to upload a UNSW-NB15, NSL-KDD, or compatible labeled CSV (`<= 200 MB`).
+2. Open **Pipeline → Train Model** (`POST /api/v1/models/train`), choose **XGBoost** or **Random Forest**, enable **Optuna** hyperparameter search (or supply custom hyperparameters), and start training.
+3. Monitor live progress via WebSockets; the trained model bundle, preprocessing artifacts, and metrics are saved automatically to `backend/saved_models/` and logged to **MLflow** and **PostgreSQL**.
+
+---
+
+## 🧪 Testing & Verification
 
 **Backend Test Suite (Pytest):**
 ```powershell
@@ -147,23 +203,7 @@ npm test
 
 ---
 
-## Core API Endpoints
-
-| Endpoint | Description |
-| :--- | :--- |
-| `GET /` & `GET /health` | Platform status, active model ID, Groq configuration state, and PostgreSQL connectivity |
-| `POST /predict` | Threat class, attack probability, and risk level from JSON record(s) or CSV/Parquet upload |
-| `POST /analyze` | Full single-flow investigation (ML prediction + SHAP + LIME + Groq structured report) |
-| `POST /analyze-csv` | Batch CSV detection with risk distribution, attack categories, SHAP plots, and BI summary |
-| `POST /analytics/batch-profile` | Dataset profiling, missing values, correlation pairs, IQR outliers, trends, and optional BI |
-| `/api/v1/*` | Datasets, training, models, prediction, explainability, experiments, and drift validation |
-| `/api/v2/*` | Intelligence, visualizations, background jobs, session, system telemetry, and Model Lab |
-
-Full interactive schema documentation is available at **`http://localhost:8000/docs`** while the backend is running.
-
----
-
-## Repository Structure
+## 📦 Repository Structure
 
 ```text
 SENTINELX/
@@ -183,16 +223,30 @@ SENTINELX/
 │   ├── src/pages/               # SOC Overview, Detection, Intelligence, Batch Scan, Analytics, Models, etc.
 │   └── src/components/          # Reusable charts, tables, and XAI visualizers
 ├── docs/
-│   └── assets/                  # Dashboard screenshots & documentation
+│   └── assets/                  # Dashboard screenshots & architecture documentation
 ├── mlflow/                      # MLflow tracking server Dockerfile
 ├── nginx/                       # NGINX reverse proxy config
 ├── docker-compose.yml           # PostgreSQL + MLflow + Backend + Frontend + NGINX
 ├── Makefile                     # Convenience dev, build, test, lint, and Docker targets
+├── LICENSE                      # MIT License
 └── .env.example                 # Environment variable template
 ```
 
 ---
 
-## Datasets
+## 📊 Datasets
 
-SENTINELX is designed for **UNSW-NB15** (`label` for binary, `attack_cat` for multiclass) and also supports **NSL-KDD** or custom tabular network flow CSVs containing a header row and a target column (`<= 200 MB` default limit).
+SENTINELX is built for **UNSW-NB15** (`label` for binary, `attack_cat` for multiclass) and also supports **NSL-KDD** or custom tabular network flow CSVs containing a header row and a target column (`<= 200 MB` default limit).
+
+---
+
+## 👨‍💻 Author
+
+**Parth Kadian**  
+GitHub: [@Parthkadian](https://github.com/Parthkadian)
+
+---
+
+## 📜 License
+
+This project is licensed under the **MIT License** — see the [LICENSE](LICENSE) file for details.
